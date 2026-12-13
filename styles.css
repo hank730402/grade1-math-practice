@@ -1,0 +1,180 @@
+:root {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color: #382d50;
+  background: #fff4d6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 25%, #fffdf5, #ffefc2 75%);
+}
+
+button, a { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1050px;
+  margin: auto;
+  padding: 16px 20px;
+}
+
+.brand {
+  color: #49356d;
+  font-size: clamp(1.15rem, 4vw, 1.65rem);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.sound-button, .primary-button, .secondary-button, .answer-button, .stage-button {
+  border: 0;
+  border-radius: 18px;
+  font-weight: 900;
+  transition: transform .15s, box-shadow .15s;
+}
+
+button:hover { transform: translateY(-2px); }
+button:focus-visible, a:focus-visible { outline: 4px solid #ff9a3e; outline-offset: 3px; }
+
+.sound-button {
+  padding: 10px 14px;
+  color: #49356d;
+  background: white;
+  box-shadow: 0 4px 0 #e7d8b8;
+}
+
+.app { width: min(100% - 28px, 950px); margin: 0 auto; padding: 10px 0 35px; }
+footer { padding: 15px; color: #76698a; text-align: center; font-weight: 700; }
+
+.hero { margin: 6px auto 22px; text-align: center; }
+.hero h1 { margin: 0 0 8px; color: #6a45a1; font-size: clamp(2rem, 7vw, 3.25rem); }
+.hero p { margin: 0; font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 700; }
+
+.collection {
+  margin: 18px 0 24px;
+  padding: 16px;
+  border: 3px dashed #e6bd67;
+  border-radius: 22px;
+  background: #fffaf0;
+}
+.collection h2 { margin: 0 0 10px; font-size: 1.3rem; }
+.trophies { display: flex; flex-wrap: wrap; gap: 9px; font-size: 2rem; }
+.empty-trophy { color: #8d829a; font-size: 1rem; font-weight: 700; }
+
+.stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stage-button {
+  min-height: 112px;
+  padding: 14px 8px;
+  color: #49356d;
+  background: white;
+  box-shadow: 0 6px 0 #dfd1ed;
+  font-size: 1rem;
+}
+.stage-button .stage-icon { display: block; margin-bottom: 5px; font-size: 2rem; }
+.stage-button.complete { background: #e6f8de; box-shadow: 0 6px 0 #b5d89d; }
+.stage-button.locked { color: #8b8791; background: #ece9e6; box-shadow: 0 6px 0 #d5d0ca; cursor: not-allowed; }
+.stage-number { display: block; font-size: .85rem; }
+
+.map-actions { margin-top: 20px; text-align: center; }
+.reset-button { border: 0; padding: 10px; color: #7d6670; background: transparent; text-decoration: underline; font-size: .95rem; font-weight: 700; }
+
+.battle-card, .result-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 30px);
+  border: 4px solid #ead8a8;
+  border-radius: 28px;
+  background: #fffdf8;
+  box-shadow: 0 8px 0 #e4d3a9;
+  text-align: center;
+}
+.battle-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.back-button { padding: 8px 12px; border: 0; border-radius: 12px; color: #634b84; background: #f0e8fa; font-weight: 900; }
+.level-title { margin: 4px 0; font-size: clamp(1.2rem, 4vw, 1.7rem); }
+.question-count { color: #71647f; font-weight: 900; }
+.combatants { display: flex; align-items: center; justify-content: space-around; gap: 8px; margin: 10px 0; }
+.fighter, .monster { font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1; }
+.fight-word { color: #9c6a9c; font-weight: 900; }
+.health { margin-top: 8px; color: #d84c65; font-size: 1.5rem; letter-spacing: 3px; }
+.monster-health { color: #9c5660; font-size: .95rem; font-weight: 900; }
+.question { margin: 14px 0 8px; font-size: clamp(1.45rem, 5vw, 2.1rem); font-weight: 900; }
+.visual { display: flex; min-height: 54px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0; font-size: clamp(1.8rem, 7vw, 2.7rem); }
+.emoji-row { max-width: 100%; line-height: 1.35; overflow-wrap: anywhere; }
+.compare { display: flex; flex-direction: column; gap: 3px; padding: 8px 12px; border-radius: 14px; background: #fff1d2; }
+.compare-label { color: #715c86; font-size: .9rem; font-weight: 900; }
+.bar { height: 24px; border: 3px solid #6f9bc1; border-radius: 9px; background: linear-gradient(90deg, #a9d8ff, #d7efff); }
+.bars { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.shape-card { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 15px; background: #f3edff; }
+.shape { display: block; width: 46px; height: 46px; background: #9266cc; }
+.shape.circle { border-radius: 50%; }
+.shape.square { background: #f39b45; }
+.shape.rectangle { width: 57px; height: 36px; background: #54a5bd; }
+.shape.triangle { width: 0; height: 0; background: transparent; border-right: 25px solid transparent; border-bottom: 46px solid #eb6682; border-left: 25px solid transparent; }
+.tens-ones { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.ten-block { padding: 6px 10px; border: 3px solid #81b9de; border-radius: 10px; background: #e6f6ff; font-size: 1.2rem; font-weight: 900; }
+.dots { max-width: 280px; color: #e89144; font-size: 1.4rem; letter-spacing: 3px; line-height: 1.15; }
+.clock {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border: 5px solid #684b91;
+  border-radius: 50%;
+  background: white;
+  box-shadow: inset 0 0 0 3px #eee6fa;
+}
+.clock-number { position: absolute; z-index: 1; font-size: .85rem; font-weight: 900; }
+.clock-number.n12 { top: 2px; left: 50%; transform: translateX(-50%); }
+.clock-number.n3 { top: 50%; right: 7px; transform: translateY(-50%); }
+.clock-number.n6 { bottom: 1px; left: 50%; transform: translateX(-50%); }
+.clock-number.n9 { top: 50%; left: 7px; transform: translateY(-50%); }
+.hand { position: absolute; z-index: 2; bottom: 50%; left: calc(50% - 2px); width: 4px; border-radius: 4px; transform-origin: 50% 100%; }
+.minute-hand { height: 42px; background: #e76d75; }
+.hour-hand { height: 31px; background: #62428d; }
+.clock-center { position: absolute; z-index: 3; top: calc(50% - 5px); left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #62428d; }
+.answers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+.answer-button {
+  min-height: 62px;
+  padding: 12px 8px;
+  color: #49356d;
+  background: #f0e8ff;
+  box-shadow: 0 5px 0 #d3c1ed;
+  font-size: clamp(1.1rem, 4vw, 1.45rem);
+}
+.answer-button:disabled { cursor: default; opacity: .8; }
+.answer-button.correct { color: white; background: #51ad70; box-shadow: 0 5px 0 #33884f; }
+.answer-button.wrong { color: white; background: #db6672; box-shadow: 0 5px 0 #ad4651; }
+.feedback { min-height: 32px; margin: 14px 0 0; color: #6b4c91; font-size: 1.15rem; font-weight: 900; }
+.attack .fighter { animation: lunge .45s ease-in-out; }
+.attack .monster { animation: wobble .45s ease-in-out; }
+.counterattack .fighter { animation: wobble .45s ease-in-out; }
+@keyframes lunge { 50% { transform: translateX(24px) scale(1.2); } }
+@keyframes wobble { 25% { transform: translateX(-8px) rotate(-8deg); } 75% { transform: translateX(8px) rotate(8deg); } }
+
+.result-card h1 { margin: 4px 0 10px; font-size: clamp(2rem, 7vw, 3rem); color: #6a45a1; }
+.result-card p { font-size: 1.2rem; font-weight: 700; }
+.missed-list { margin: 16px 0; padding: 14px; border-radius: 16px; background: #fff1e8; text-align: left; }
+.missed-list p { margin: 8px 0; font-size: 1rem; }
+.primary-button, .secondary-button { min-height: 56px; margin: 6px; padding: 12px 22px; color: white; background: #8056b2; box-shadow: 0 5px 0 #62408e; font-size: 1.15rem; }
+.secondary-button { color: #49356d; background: #eee6f8; box-shadow: 0 5px 0 #d3c1ed; }
+
+@media (max-width: 560px) {
+  .stage-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stage-button { min-height: 104px; }
+  .battle-card, .result-card { border-width: 3px; }
+  .combatants { margin: 6px 0; }
+  .answers { gap: 10px; }
+  .answer-button { min-height: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
