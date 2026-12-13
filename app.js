@@ -12,13 +12,95 @@
     { name: "時鐘塔", icon: "🕰️", prize: "⌚", monster: "🦉" },
     { name: "期末大魔王", icon: "🐉", prize: "🏆", monster: "👹" }
   ];
+  const schoolExams = [
+    {
+      school: "花蓮明義國小",
+      year: "114 學年度",
+      icon: "🌺",
+      questions: [
+        ["教室裡有 3 個女生和 8 個男生，女生比男生少幾個人？寫成算式哪一個正確？", ["3＋8", "3－8", "8－3"], "8－3"],
+        ["紙卡上的數字比 18 大、比 21 小，不是 19，是多少？", ["20", "17", "19"], "20"],
+        ["下面哪個算式的答案和其他的不一樣？", ["5＋3", "6＋4", "10－2"], "6＋4"],
+        ["時鐘的長針指著 6，短針指在 12 和 1 中間，是幾點？", ["1 點半", "6 點", "12 點半"], "12 點半"],
+        ["一天之內，下面哪一件事最晚發生？", ["上午 8 點到學校", "晚上 7 點吃晚餐", "下午 4 點放學"], "晚上 7 點吃晚餐"],
+        ["（改編）籃子裡已經有 17 根紅蘿蔔，要再放進去幾根，才會剛好是 20 根？", ["4 根", "3 根", "2 根"], "3 根"],
+        ["26、14、19、30、23 從小排到大，排第一個的是哪個？", ["14", "19", "23"], "14"],
+        ["按照順序：30、29、□、□，第一個□是多少？", ["28", "27", "31"], "28"],
+        ["按照順序：□、□、□、18、17，第一個□是多少？", ["21", "20", "19"], "21"],
+        ["聖誕老公公的袋子裡原來有 5 份禮物，送出去 3 份，還剩下幾份？", ["2 份", "3 份", "8 份"], "2 份"],
+        ["桌上有 2 個盒子，第 1 盒有 7 個銅鑼燒，第 2 盒沒有銅鑼燒，合起來有幾個？", ["7 個", "9 個", "2 個"], "7 個"],
+        ["冰箱裡有 4 瓶果汁、2 瓶紅茶和 6 瓶牛奶，果汁比牛奶少幾瓶？", ["2 瓶", "4 瓶", "10 瓶"], "2 瓶"],
+        ["籃子裡有 8 條藍繩子，又放進去 2 條白繩子，現在有幾條繩子？", ["10 條", "6 條", "8 條"], "10 條"],
+        ["0＋8＝？", ["8", "0", "80"], "8"],
+        ["6－6＝？", ["0", "6", "12"], "0"]
+      ]
+    },
+    {
+      school: "花蓮吉安國小",
+      year: "114 學年度",
+      icon: "🏫",
+      questions: [
+        ["遊戲區原本有 8 個人，走掉了 2 個人，還剩下幾個人？", ["6 人", "10 人", "8 人"], "6 人"],
+        ["可可有 8 個吉星點章，安安有 5 個，安安比可可少幾個？", ["3 個", "13 個", "5 個"], "3 個"],
+        ["教室裡原本有 3 個人，又進來了 6 個人，現在共有幾個人？", ["9 人", "3 人", "6 人"], "9 人"],
+        ["午餐有 10 個學生排隊盛飯，其中 3 個人已經盛好了，還沒盛好飯的有幾個人？", ["7 人", "13 人", "3 人"], "7 人"],
+        ["哪一件事情花的時間比較長？", ["上課", "下課"], "上課"],
+        ["（改編）下面哪個數比 13 大？", ["15", "11", "13"], "15"],
+        ["5＋2＝？", ["7", "3", "10"], "7"],
+        ["10－3＝？", ["7", "13", "3"], "7"],
+        ["9＋0＝？", ["9", "0", "90"], "9"],
+        ["7－7＝？", ["0", "7", "14"], "0"]
+      ]
+    },
+    {
+      school: "彰化路上國小",
+      year: "109 學年度",
+      icon: "🌼",
+      questions: [
+        ["桌子上沒有東西，請問桌子上有幾個布丁？", ["0 個", "6 個", "9 個"], "0 個"],
+        ["香香下午 6 點吃晚餐，1 小時之前在練習插花，她下午幾點在練習插花？", ["5 點", "6 點", "7 點"], "5 點"],
+        ["排隊買花，前面排了 5 個人，她排在第幾個？", ["第 6 個", "第 5 個", "第 4 個"], "第 6 個"],
+        ["16、18、30 裡面，最大的數是哪一個？", ["30", "18", "16"], "30"],
+        ["△ △ ▲ △ △ △ △ ○ △，從左邊數起，塗黑色的是第幾個圖形？", ["第 3 個", "第 2 個", "第 8 個"], "第 3 個"],
+        ["△ △ ▲ △ △ △ △ ○ △，從左邊數起，第幾個圖形的形狀和其他的不一樣？", ["第 8 個", "第 3 個", "第 9 個"], "第 8 個"],
+        ["下面哪個算式的答案是 10？", ["5＋5", "9－3", "8－5"], "5＋5"],
+        ["小忍有 7 本書，姊姊又給了她 3 本書，現在共有幾本書？", ["10 本", "4 本", "7 本"], "10 本"],
+        ["蜜璃 1 天做 4 個蛋糕，2 天總共做了幾個蛋糕？", ["8 個", "6 個", "4 個"], "8 個"],
+        ["教室裡有 9 個人，有 4 個人是女生，其他是男生，男生有幾人？", ["5 人", "13 人", "4 人"], "5 人"],
+        ["籃子裡有 7 個蘋果，吃掉 2 個，還剩下幾個蘋果？", ["5 個", "9 個", "2 個"], "5 個"]
+      ]
+    },
+    {
+      school: "彰化村上國小",
+      year: "111 學年度",
+      icon: "🌷",
+      questions: [
+        ["小琴上午 8 點起床，再過 1 小時是幾點？", ["9 點", "7 點", "8 點"], "9 點"],
+        ["貝兒下午 3 點吃點心，1 小時之前是幾點？", ["2 點", "4 點", "3 點"], "2 點"],
+        ["下面哪個算式的答案是 5？", ["4＋2", "7－4", "2＋3"], "2＋3"],
+        ["下面哪個算式的答案是 7？", ["6＋3", "9－7", "7－0"], "7－0"],
+        ["下面哪個算式的答案是 10？", ["8＋2", "3＋5", "10－1"], "8＋2"],
+        ["小玉有 5 個布丁，小喬有 4 個布丁，兩人共有幾個？", ["9 個", "1 個", "20 個"], "9 個"],
+        ["一包巧克力有 3 塊，買了兩包，共有幾塊巧克力？", ["6 塊", "5 塊", "3 塊"], "6 塊"],
+        ["花瓶裡共有 8 朵花，5 朵是紅玫瑰，剩下的是黃玫瑰，黃玫瑰有幾朵？", ["3 朵", "13 朵", "5 朵"], "3 朵"],
+        ["花輪有 9 顆蘋果和 4 顆桃子，蘋果比桃子多幾顆？", ["5 顆", "13 顆", "4 顆"], "5 顆"],
+        ["花瓶裡本來沒有花，媽媽插進 8 朵花，現在共有幾朵花？", ["8 朵", "0 朵", "80 朵"], "8 朵"],
+        ["奶奶有 4 個布丁，有 7 個人要吃，一人吃一個布丁，不夠幾個布丁？", ["3 個", "11 個", "4 個"], "3 個"],
+        ["爸爸採了 3 顆蘋果，媽媽採了 7 顆蘋果，兩人共採了幾顆蘋果？", ["10 顆", "4 顆", "7 顆"], "10 顆"],
+        ["下面哪一個容易滾動？", ["球", "方盒", "書"], "球"],
+        ["下面哪一個只有平平的面？", ["方盒", "球", "圓罐"], "方盒"]
+      ]
+    }
+  ];
   const storageKey = "grade1-math-adventure";
+  const schoolStorageKey = "grade1-school-exam-progress";
   const encouragement = ["太棒了！🌟", "答對了，勇者好厲害！💪", "耶！繼續冒險！🎉", "漂亮的一擊！✨"];
   const shapeNames = ["圓形", "三角形", "正方形", "長方形"];
   const shapeClasses = ["circle", "triangle", "square", "rectangle"];
   const fruits = ["🍎", "🍊", "🍇", "🍓", "🍐"];
   const app = document.getElementById("app");
   let state = loadState();
+  let schoolState = loadSchoolState();
   let current = null;
   let answering = false;
   let audioContext;
@@ -35,12 +117,54 @@
     }
   }
 
+  function loadSchoolState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(schoolStorageKey) || "{}");
+      const completed = Array.isArray(saved.completed)
+        ? saved.completed.filter((id) => Number.isInteger(id) && id >= 0 && id < schoolExams.length)
+        : [];
+      return { completed };
+    } catch (error) {
+      return { completed: [] };
+    }
+  }
+
   function saveState() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
     } catch (error) {
       showMessage("進度暫時無法儲存喔！", "feedback");
     }
+  }
+
+  function saveSchoolState() {
+    try {
+      localStorage.setItem(schoolStorageKey, JSON.stringify(schoolState));
+    } catch (error) {
+      showMessage("進度暫時無法儲存喔！", "feedback");
+    }
+  }
+
+  function schoolHint(prompt) {
+    if (prompt.includes("花的時間比較長")) {
+      return "想一想上課和下課通常各持續多久喔！⏰";
+    }
+    if (prompt.includes("時間") || /\d\s*點/.test(prompt) || prompt.includes("時鐘") || prompt.includes("小時")) {
+      return "想一想時鐘的長針和短針，或時間怎麼往前、往後喔！🕰️";
+    }
+    if (prompt.includes("形狀") || prompt.includes("滾動") || prompt.includes("平平的面")) {
+      return "想想看這個形狀的面和平常摸起來的樣子喔！🔺";
+    }
+    if (prompt.includes("順序") || prompt.includes("排") || prompt.includes("第幾")) {
+      return "從左到右慢慢數，或看看數字怎麼排隊喔！👆";
+    }
+    if (prompt.includes("算式")) {
+      return "把每個算式算一算，再找符合題目的那一個喔！🧮";
+    }
+    if (prompt.includes("少") || prompt.includes("不夠") || prompt.includes("還剩")) {
+      return "把兩邊數量排在一起比一比，看看差多少或剩多少喔！🔢";
+    }
+    return "先找出題目給的數量，再想想要合起來、拿走，還是比較喔！🌟";
   }
 
   function setSoundButton() {
@@ -244,37 +368,86 @@
         return `<button type="button" class="stage-button ${complete ? "complete" : ""} ${unlocked ? "" : "locked"}" data-stage="${id}" ${unlocked ? "" : "disabled"}>
           <span class="stage-icon">${stage.icon} ${status}</span><span class="stage-number">第 ${id + 1} 關</span>${stage.name}</button>`;
       }).join("")}</section>
+      <div class="school-entry"><button class="primary-button" id="school-exams" type="button">🏫 各校期末考題</button></div>
       <div class="map-actions"><button class="reset-button" id="reset-progress" type="button">家長重置進度</button></div>`;
     app.querySelectorAll("[data-stage]").forEach((button) => {
       button.addEventListener("click", () => startStage(Number(button.dataset.stage)));
     });
+    document.getElementById("school-exams").addEventListener("click", renderSchoolMap);
     document.getElementById("reset-progress").addEventListener("click", resetProgress);
+  }
+
+  function renderSchoolMap() {
+    current = null;
+    app.innerHTML = `<section class="hero"><h1>🏫 各校期末考題</h1><p>選一份考古題來挑戰吧！加油！💪</p></section>
+      <section class="school-grid" aria-label="學校期末考題">${schoolExams.map((exam, id) => {
+        const complete = schoolState.completed.includes(id);
+        return `<button type="button" class="school-button ${complete ? "complete" : ""}" data-exam="${id}">
+          <span class="stage-icon">${exam.icon} ${complete ? "✅" : "📄"}</span>
+          <span class="school-name">${exam.school}</span>
+          <span class="school-year">${exam.year}期末考</span>
+          <span class="school-count">${exam.questions.length} 題${complete ? "・已完成 🌟" : ""}</span>
+        </button>`;
+      }).join("")}</section>
+      <div class="map-actions"><button class="secondary-button" id="school-home" type="button">回到冒險地圖 🗺️</button></div>`;
+    app.querySelectorAll("[data-exam]").forEach((button) => {
+      button.addEventListener("click", () => startSchoolExam(Number(button.dataset.exam)));
+    });
+    document.getElementById("school-home").addEventListener("click", renderMap);
   }
 
   function startStage(stageId) {
     const unlocked = state.completed.includes(stageId) ||
       stageId <= (state.completed.length ? Math.min(stages.length - 1, Math.max(...state.completed) + 1) : 0);
     if (!unlocked) return;
-    current = { stageId, questionIndex: 0, health: 3, monsterHealth: stageId === 8 ? 10 : 5, questions: [], missed: [] };
+    current = { mode: "stage", stageId, questionIndex: 0, questionCount: 5, health: 3, monsterHealth: stageId === 8 ? 10 : 5, questions: [], missed: [] };
     current.questions = Array.from({ length: 5 }, () => questionFor(stageId));
+    answering = false;
+    renderBattle();
+  }
+
+  function startSchoolExam(examId) {
+    const exam = schoolExams[examId];
+    if (!exam) return;
+    current = {
+      mode: "school",
+      examId,
+      questionIndex: 0,
+      questionCount: exam.questions.length,
+      health: 3,
+      monsterHealth: exam.questions.length,
+      questions: exam.questions.map(([prompt, options, answer]) => ({
+        prompt,
+        options: shuffle(options),
+        answer,
+        visual: "",
+        hint: schoolHint(prompt),
+        source: `${exam.school} ${exam.year}期末考`
+      })),
+      missed: []
+    };
     answering = false;
     renderBattle();
   }
 
   function renderBattle(feedback) {
     if (!current) return;
-    const stage = stages[current.stageId];
+    const schoolMode = current.mode === "school";
+    const exam = schoolMode ? schoolExams[current.examId] : null;
+    const stage = schoolMode
+      ? { name: exam.school, icon: exam.icon, monster: "🐲" }
+      : stages[current.stageId];
     const question = current.questions[current.questionIndex];
-    const monsterHeartCount = current.stageId === 8 ? 5 : 5;
     app.innerHTML = `<section class="battle-card ${feedback === "attack" ? "attack" : feedback === "counterattack" ? "counterattack" : ""}">
-      <div class="battle-top"><button class="back-button" id="back-to-map" type="button">🗺️ 地圖</button><span class="question-count">第 ${current.questionIndex + 1} / 5 題</span></div>
+      <div class="battle-top"><button class="back-button" id="back-to-map" type="button">${schoolMode ? "🏫 題目列表" : "🗺️ 地圖"}</button><span class="question-count">第 ${current.questionIndex + 1} / ${current.questionCount} 題</span></div>
       <h1 class="level-title">${stage.icon} ${stage.name}</h1>
+      ${schoolMode ? `<p class="exam-source">📄 題目來源：${question.source}</p>` : ""}
       <div class="combatants"><div><div class="fighter" aria-label="勇者">🦸</div><div class="health" aria-label="${current.health} 滴血">${"❤️".repeat(current.health)}${"🖤".repeat(3 - current.health)}</div><span class="monster-health">勇者</span></div><div class="fight-word">VS</div><div><div class="monster" aria-label="怪獸">${stage.monster}</div><div class="health" aria-label="怪獸生命值">${"💜".repeat(Math.ceil(current.monsterHealth / 2))}</div><span class="monster-health">怪獸 ${current.monsterHealth} 點</span></div></div>
-      <div class="question">${question.prompt}</div><div class="visual">${question.visual}</div>
+      <div class="question">${question.prompt}</div>${question.visual ? `<div class="visual">${question.visual}</div>` : ""}
       <div class="answers">${question.options.map((option, id) => `<button type="button" class="answer-button" data-answer="${id}">${option}</button>`).join("")}</div>
       <p class="feedback" id="feedback" role="status">${feedback === "correct" ? encouragement[Math.floor(Math.random() * encouragement.length)] : feedback === "wrong" ? question.hint : ""}</p>
     </section>`;
-    document.getElementById("back-to-map").addEventListener("click", renderMap);
+    document.getElementById("back-to-map").addEventListener("click", schoolMode ? renderSchoolMap : renderMap);
     app.querySelectorAll("[data-answer]").forEach((button) => {
       button.addEventListener("click", () => answerQuestion(Number(button.dataset.answer), button));
     });
@@ -287,6 +460,8 @@
 
   function answerQuestion(optionId, button) {
     if (!current || answering) return;
+    const activeBattle = current;
+    const activeQuestionIndex = current.questionIndex;
     const question = current.questions[current.questionIndex];
     const selected = question.options[optionId];
     const buttons = Array.from(app.querySelectorAll("[data-answer]"));
@@ -298,9 +473,13 @@
       current.monsterHealth = Math.max(0, current.monsterHealth - (current.stageId === 8 ? 2 : 1));
       renderBattle("attack");
       window.setTimeout(() => {
+        if (current !== activeBattle || current.questionIndex !== activeQuestionIndex) return;
         current.questionIndex += 1;
         answering = false;
-        if (current.questionIndex === 5) completeStage();
+        if (current.questionIndex === current.questionCount) {
+          if (current.mode === "school") completeSchoolExam();
+          else completeStage();
+        }
         else renderBattle();
       }, 550);
       return;
@@ -311,7 +490,9 @@
     current.missed.push({ prompt: question.prompt, answer: question.answer });
     playSound("wrong");
     if (current.health <= 0) {
-      window.setTimeout(renderFailure, 450);
+      window.setTimeout(() => {
+        if (current === activeBattle && current.questionIndex === activeQuestionIndex) renderFailure();
+      }, 450);
       return;
     }
     showMessage(question.hint, "feedback");
@@ -338,18 +519,36 @@
     document.getElementById("continue").addEventListener("click", renderMap);
   }
 
+  function completeSchoolExam() {
+    const examId = current.examId;
+    const exam = schoolExams[examId];
+    if (!schoolState.completed.includes(examId)) schoolState.completed.push(examId);
+    schoolState.completed.sort((a, b) => a - b);
+    saveSchoolState();
+    playSound("win");
+    current = null;
+    app.innerHTML = `<section class="result-card"><h1>🎉 挑戰成功！</h1><p>你完成了 ${exam.school} ${exam.year}期末考！</p><p>勇者太棒了！獲得考古題達成徽章 🏅💖</p><button class="primary-button" id="continue" type="button">回到學校題目列表 🏫</button></section>`;
+    document.getElementById("continue").addEventListener("click", renderSchoolMap);
+  }
+
   function renderFailure() {
     if (!current) return;
+    const failedBattle = current;
     const missed = current.missed.map((item) => `<p>❓ ${item.prompt}<br>✅ 正確答案：${item.answer}</p>`).join("");
     app.innerHTML = `<section class="result-card"><h1>再試一次！💪</h1><p>勇者需要休息一下。這些題目可以再看看喔：</p><div class="missed-list">${missed}</div><button class="primary-button" id="retry-stage" type="button">重打這一關 🔁</button><button class="secondary-button" id="failure-map" type="button">回到地圖 🗺️</button></section>`;
-    document.getElementById("retry-stage").addEventListener("click", () => startStage(current.stageId));
-    document.getElementById("failure-map").addEventListener("click", renderMap);
+    document.getElementById("retry-stage").addEventListener("click", () => {
+      if (failedBattle.mode === "school") startSchoolExam(failedBattle.examId);
+      else startStage(failedBattle.stageId);
+    });
+    document.getElementById("failure-map").addEventListener("click", failedBattle.mode === "school" ? renderSchoolMap : renderMap);
   }
 
   function resetProgress() {
-    if (!window.confirm("確定要清除所有過關紀錄和獎品嗎？")) return;
+    if (!window.confirm("確定要清除所有冒險與學校考題的過關紀錄和獎品嗎？")) return;
     state.completed = [];
+    schoolState.completed = [];
     saveState();
+    saveSchoolState();
     renderMap();
   }
 

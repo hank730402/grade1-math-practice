@@ -86,6 +86,24 @@ footer { padding: 15px; color: #76698a; text-align: center; font-weight: 700; }
 
 .map-actions { margin-top: 20px; text-align: center; }
 .reset-button { border: 0; padding: 10px; color: #7d6670; background: transparent; text-decoration: underline; font-size: .95rem; font-weight: 700; }
+.school-entry { margin: 20px 0 8px; text-align: center; }
+.school-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.school-button {
+  min-height: 150px;
+  padding: 16px 10px;
+  border: 0;
+  border-radius: 20px;
+  color: #49356d;
+  background: white;
+  box-shadow: 0 6px 0 #dfd1ed;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.school-button.complete { background: #e6f8de; box-shadow: 0 6px 0 #b5d89d; }
+.school-button .stage-icon { display: block; margin-bottom: 5px; font-size: 2rem; }
+.school-name, .school-year, .school-count { display: block; margin-top: 4px; }
+.school-year, .school-count { font-size: .95rem; }
+.exam-source { margin: 8px 0; padding: 8px 12px; border-radius: 14px; color: #634b84; background: #f3edff; font-size: 1rem; font-weight: 900; }
 
 .battle-card, .result-card {
   max-width: 760px;
@@ -168,7 +186,9 @@ footer { padding: 15px; color: #76698a; text-align: center; font-weight: 700; }
 
 @media (max-width: 560px) {
   .stage-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .school-grid { grid-template-columns: 1fr; gap: 12px; }
   .stage-button { min-height: 104px; }
+  .school-button { min-height: 130px; }
   .battle-card, .result-card { border-width: 3px; }
   .combatants { margin: 6px 0; }
   .answers { gap: 10px; }
