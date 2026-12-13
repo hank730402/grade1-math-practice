@@ -180,12 +180,14 @@
   const shapeNames = ["圓形", "三角形", "正方形", "長方形"];
   const shapeClasses = ["circle", "triangle", "square", "rectangle"];
   const fruits = ["🍎", "🍊", "🍇", "🍓", "🍐"];
+  const stickerChoices = ["🌈", "🦄", "🐱", "🌟", "🍓", "🚀"];
   const app = document.getElementById("app");
   let state = loadState();
   let schoolState = loadSchoolState();
   let current = null;
   let answering = false;
   let audioContext;
+  let battleToken = 0;
 
   function loadState() {
     try {
@@ -193,9 +195,18 @@
       const completed = Array.isArray(saved.completed)
         ? saved.completed.filter((id) => Number.isInteger(id) && id >= 0 && id < stages.length)
         : [];
-      return { completed, muted: Boolean(saved.muted) };
+      return {
+        completed,
+        muted: Boolean(saved.muted),
+        ratings: normalizeRatings(saved.ratings, stages.length),
+        inventory: normalizeInventory(saved.inventory),
+        availableChests: normalizeChests(saved.availableChests),
+        nextChestId: normalizeNextChestId(saved.nextChestId, saved.availableChests),
+        lastChestReward: normalizeReward(saved.lastChestReward),
+        activeRun: normalizeRun(saved.activeRun, "stage")
+      };
     } catch (error) {
-      return { completed: [], muted: false };
+      return { completed: [], muted: false, ratings: {}, inventory: emptyInventory(), availableChests: [], nextChestId: 1, lastChestReward: null, activeRun: null };
     }
   }
 
@@ -205,10 +216,104 @@
       const completed = Array.isArray(saved.completed)
         ? saved.completed.filter((id) => Number.isInteger(id) && id >= 0 && id < schoolExams.length)
         : [];
-      return { completed };
+      return {
+        completed,
+        ratings: normalizeRatings(saved.ratings, schoolExams.length),
+        inventory: normalizeInventory(saved.inventory),
+        availableChests: normalizeChests(saved.availableChests),
+        nextChestId: normalizeNextChestId(saved.nextChestId, saved.availableChests),
+        lastChestReward: normalizeReward(saved.lastChestReward),
+        activeRun: normalizeRun(saved.activeRun, "school")
+      };
     } catch (error) {
-      return { completed: [] };
+      return { completed: [], ratings: {}, inventory: emptyInventory(), availableChests: [], nextChestId: 1, lastChestReward: null, activeRun: null };
     }
+  }
+
+  function normalizeRatings(value, count) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value)
+      .filter(([id, stars]) => /^\d+$/.test(id) && Number(id) < count &&
+        Number.isInteger(stars) && stars >= 1 && stars <= 3));
+  }
+
+  function emptyInventory() {
+    return { coins: 0, stars: 0, stickers: {} };
+  }
+
+  function normalizeInventory(value) {
+    const inventory = emptyInventory();
+    if (!value || typeof value !== "object" || Array.isArray(value)) return inventory;
+    inventory.coins = Number.isInteger(value.coins) && value.coins >= 0 ? value.coins : 0;
+    inventory.stars = Number.isInteger(value.stars) && value.stars >= 0 ? value.stars : 0;
+    if (value.stickers && typeof value.stickers === "object" && !Array.isArray(value.stickers)) {
+      stickerChoices.forEach((sticker) => {
+        const quantity = value.stickers[sticker];
+        if (Number.isInteger(quantity) && quantity > 0) inventory.stickers[sticker] = quantity;
+      });
+    }
+    return inventory;
+  }
+
+  function normalizeChests(value) {
+    if (!Array.isArray(value)) return [];
+    return value.map((chest) => Number.isInteger(chest)
+      ? { id: chest }
+      : chest && Number.isInteger(chest.id) && chest.id >= 0 ? { id: chest.id } : null)
+      .filter(Boolean)
+      .filter((chest, index, list) => list.findIndex((entry) => entry.id === chest.id) === index);
+  }
+
+  function normalizeNextChestId(value, chests) {
+    const maximum = Array.isArray(chests)
+      ? chests.reduce((max, chest) => Math.max(max, Number.isInteger(chest) ? chest : chest?.id || 0), 0)
+      : 0;
+    return Number.isInteger(value) && value > maximum ? value : maximum + 1;
+  }
+
+  function normalizeReward(value) {
+    if (!value || typeof value !== "object" || !Number.isInteger(value.coins) ||
+      !Number.isInteger(value.stars) || !stickerChoices.includes(value.sticker)) return null;
+    return {
+      coins: Math.max(0, value.coins),
+      stars: Math.max(0, value.stars),
+      sticker: value.sticker,
+      stickerCount: Number.isInteger(value.stickerCount) && value.stickerCount > 0 ? value.stickerCount : 1
+    };
+  }
+
+  function normalizeRun(run, mode) {
+    if (!run || run.mode !== mode || !Array.isArray(run.questions) ||
+      !Number.isInteger(run.questionCount) || run.questionCount < 1 ||
+      run.questions.length !== run.questionCount ||
+      !Number.isInteger(run.questionIndex) || run.questionIndex < 0 ||
+      run.questionIndex > run.questionCount) return null;
+    const validId = mode === "stage"
+      ? Number.isInteger(run.stageId) && run.stageId >= 0 && run.stageId < stages.length
+      : Number.isInteger(run.examId) && run.examId >= 0 && run.examId < schoolExams.length;
+    if (!validId) return null;
+    const checkpointIndex = Number.isInteger(run.checkpointIndex)
+      ? Math.max(0, Math.min(run.questionIndex, run.checkpointIndex)) : 0;
+    return {
+      ...run,
+      health: Number.isInteger(run.health) ? Math.max(0, Math.min(3, run.health)) : 3,
+      monsterHealth: Number.isInteger(run.monsterHealth) ? Math.max(0, run.monsterHealth) : run.questionCount,
+      correctCount: Number.isInteger(run.correctCount) && run.correctCount >= 0
+        ? run.correctCount : run.questionIndex,
+      missed: Array.isArray(run.missed) ? run.missed.filter((item) =>
+        item && typeof item.prompt === "string" && typeof item.answer === "string") : [],
+      segmentMissed: Array.isArray(run.segmentMissed) ? run.segmentMissed.filter((item) =>
+        item && typeof item.prompt === "string" && typeof item.answer === "string") : [],
+      failureMissed: Array.isArray(run.failureMissed) ? run.failureMissed.filter((item) =>
+        item && typeof item.prompt === "string" && typeof item.answer === "string") : [],
+      mistakes: Number.isInteger(run.mistakes) && run.mistakes >= 0 ? run.mistakes : 0,
+      streak: Number.isInteger(run.streak) && run.streak >= 0 ? run.streak : 0,
+      bestStreak: Number.isInteger(run.bestStreak) && run.bestStreak >= 0 ? run.bestStreak : 0,
+      pendingChests: Array.isArray(run.pendingChests)
+        ? run.pendingChests.filter((id) => Number.isInteger(id) && id > 0) : [],
+      reaction: "idle",
+      checkpointIndex: Math.floor(checkpointIndex / 7) * 7
+    };
   }
 
   function saveState() {
@@ -224,6 +329,17 @@
       localStorage.setItem(schoolStorageKey, JSON.stringify(schoolState));
     } catch (error) {
       showMessage("進度暫時無法儲存喔！", "feedback");
+    }
+  }
+
+  function saveRun() {
+    if (!current) return;
+    if (current.mode === "school") {
+      schoolState.activeRun = current;
+      saveSchoolState();
+    } else {
+      state.activeRun = current;
+      saveState();
     }
   }
 
@@ -438,30 +554,41 @@
   }
 
   function renderMap() {
+    battleToken += 1;
     current = null;
     const highestUnlocked = state.completed.length ? Math.min(stages.length - 1, Math.max(...state.completed) + 1) : 0;
     const trophies = state.completed.map((id) => `<span title="${stages[id].name}獎品">${stages[id].prize}</span>`).join("");
     app.innerHTML = `<section class="hero"><h1>勇者數學大冒險</h1><p>選一關開始冒險吧！每關有 5 題 🌈</p></section>
       <section class="collection"><h2>🎁 勇者的獎品架</h2><div class="trophies">${trophies || '<span class="empty-trophy">完成關卡就能收集獎品喔！</span>'}</div></section>
+      ${inventoryPanel()}
+      ${state.activeRun ? `<section class="resume-card"><h2>📌 冒險還在等你！</h2><p>${stages[state.activeRun.stageId].name}・第 ${Math.min(state.activeRun.questionIndex + 1, state.activeRun.questionCount)} / ${state.activeRun.questionCount} 題</p><button class="primary-button" id="continue-run" type="button">繼續冒險 ▶️</button><button class="secondary-button" id="restart-run" type="button">從頭再來 🔄</button></section>` : ""}
       <section class="stage-grid" aria-label="冒險關卡">${stages.map((stage, id) => {
         const complete = state.completed.includes(id);
         const unlocked = id <= highestUnlocked || complete;
         const status = complete ? "✅" : unlocked ? "▶️" : "🔒";
         return `<button type="button" class="stage-button ${complete ? "complete" : ""} ${unlocked ? "" : "locked"}" data-stage="${id}" ${unlocked ? "" : "disabled"}>
-          <span class="stage-icon">${stage.icon} ${status}</span><span class="stage-number">第 ${id + 1} 關</span>${stage.name}</button>`;
+          <span class="stage-icon">${stage.icon} ${status}</span><span class="stage-number">第 ${id + 1} 關</span>${stage.name}${state.ratings[id] ? `<span class="stage-rating">${"⭐".repeat(state.ratings[id])}</span>` : ""}</button>`;
       }).join("")}</section>
       <div class="school-entry"><button class="primary-button" id="school-exams" type="button">🏫 各校期末考題</button></div>
       <div class="map-actions"><button class="reset-button" id="reset-progress" type="button">家長重置進度</button></div>`;
     app.querySelectorAll("[data-stage]").forEach((button) => {
       button.addEventListener("click", () => startStage(Number(button.dataset.stage)));
     });
+    const continueButton = document.getElementById("continue-run");
+    if (continueButton) continueButton.addEventListener("click", () => continueRun("stage"));
+    const restartButton = document.getElementById("restart-run");
+    if (restartButton) restartButton.addEventListener("click", () => startStage(state.activeRun.stageId));
+    bindChestButtons();
     document.getElementById("school-exams").addEventListener("click", renderSchoolMap);
     document.getElementById("reset-progress").addEventListener("click", resetProgress);
   }
 
   function renderSchoolMap() {
+    battleToken += 1;
     current = null;
     app.innerHTML = `<section class="hero"><h1>🏫 各校期末考題</h1><p>選一份考古題來挑戰吧！加油！💪</p></section>
+      ${inventoryPanel()}
+      ${schoolState.activeRun ? `<section class="resume-card"><h2>📌 考題還沒完成喔！</h2><p>${schoolExams[schoolState.activeRun.examId].school}・第 ${Math.min(schoolState.activeRun.questionIndex + 1, schoolState.activeRun.questionCount)} / ${schoolState.activeRun.questionCount} 題</p><button class="primary-button" id="continue-school-run" type="button">繼續作答 ▶️</button><button class="secondary-button" id="restart-school-run" type="button">從頭再來 🔄</button></section>` : ""}
       <section class="school-grid" aria-label="學校期末考題">${schoolExams.map((exam, id) => {
         const complete = schoolState.completed.includes(id);
         return `<button type="button" class="school-button ${complete ? "complete" : ""}" data-exam="${id}">
@@ -469,28 +596,86 @@
           <span class="school-name">${exam.school}</span>
           <span class="school-year">${exam.year}${exam.publisher ? `・${exam.publisher}` : ""}期末考</span>
           <span class="school-count">${exam.questions.length} 題${complete ? "・已完成 🌟" : ""}</span>
+          ${schoolState.ratings[id] ? `<span class="stage-rating">${"⭐".repeat(schoolState.ratings[id])}</span>` : ""}
         </button>`;
       }).join("")}</section>
       <div class="map-actions"><button class="secondary-button" id="school-home" type="button">回到冒險地圖 🗺️</button></div>`;
     app.querySelectorAll("[data-exam]").forEach((button) => {
       button.addEventListener("click", () => startSchoolExam(Number(button.dataset.exam)));
     });
+    const continueButton = document.getElementById("continue-school-run");
+    if (continueButton) continueButton.addEventListener("click", () => continueRun("school"));
+    const restartButton = document.getElementById("restart-school-run");
+    if (restartButton) restartButton.addEventListener("click", () => startSchoolExam(schoolState.activeRun.examId));
+    bindChestButtons();
     document.getElementById("school-home").addEventListener("click", renderMap);
+  }
+
+  function inventoryPanel() {
+    const coins = state.inventory.coins + schoolState.inventory.coins;
+    const stars = state.inventory.stars + schoolState.inventory.stars;
+    const stickers = {};
+    stickerChoices.forEach((sticker) => {
+      stickers[sticker] = (state.inventory.stickers[sticker] || 0) +
+        (schoolState.inventory.stickers[sticker] || 0);
+    });
+    const stickerText = stickerChoices
+      .filter((sticker) => stickers[sticker] > 0)
+      .map((sticker) => `${sticker} × ${stickers[sticker]}`)
+      .join("　") || "還沒有貼紙喔！";
+    const chestButtons = [
+      ...state.availableChests.map((chest) => ({ mode: "stage", ...chest })),
+      ...schoolState.availableChests.map((chest) => ({ mode: "school", ...chest }))
+    ].map((chest) => `<button class="secondary-button claim-chest" data-mode="${chest.mode}" data-chest="${chest.id}" type="button">開啟寶箱 🎁</button>`).join("");
+    const lastReward = state.lastChestReward || schoolState.lastChestReward;
+    const rewardMessage = lastReward
+      ? `<p class="chest-reward">🎉 寶箱得到 🪙 ${lastReward.coins}、⭐ ${lastReward.stars}、${lastReward.sticker} × ${lastReward.stickerCount}！</p>`
+      : "";
+    return `<section class="collection treasure-collection"><h2>🎁 寶箱獎勵收藏</h2>
+      <p>🪙 金幣：${coins}　⭐ 星星：${stars}</p><p>貼紙：${stickerText}</p>
+      ${chestButtons ? `<p>🎁 有 ${state.availableChests.length + schoolState.availableChests.length} 個寶箱等你開！</p>${chestButtons}` : '<p>答對題目有機會遇見寶箱喔！✨</p>'}
+      ${rewardMessage}</section>`;
+  }
+
+  function bindChestButtons() {
+    app.querySelectorAll(".claim-chest").forEach((button) => {
+      button.addEventListener("click", () => claimChest(button.dataset.mode, Number(button.dataset.chest)));
+    });
+  }
+
+  function victoryChestButtons(mode) {
+    const collection = mode === "school" ? schoolState : state;
+    return collection.availableChests.map((chest) =>
+      `<button class="primary-button victory-chest" data-victory-chest="${chest.id}" type="button">開啟寶箱 🎁</button>`).join("");
+  }
+
+  function bindVictoryChestButtons(mode, rerender) {
+    app.querySelectorAll(".victory-chest").forEach((button) => {
+      button.addEventListener("click", () =>
+        claimChest(mode, Number(button.dataset.victoryChest), rerender));
+    });
   }
 
   function startStage(stageId) {
     const unlocked = state.completed.includes(stageId) ||
       stageId <= (state.completed.length ? Math.min(stages.length - 1, Math.max(...state.completed) + 1) : 0);
     if (!unlocked) return;
-    current = { mode: "stage", stageId, questionIndex: 0, questionCount: 5, health: 3, monsterHealth: stageId === 8 ? 10 : 5, questions: [], missed: [] };
+    battleToken += 1;
+    current = {
+      mode: "stage", stageId, questionIndex: 0, questionCount: 5, health: 3, monsterHealth: 5,
+      checkpointIndex: 0, correctCount: 0, streak: 0, bestStreak: 0, mistakes: 0,
+      questions: [], missed: [], segmentMissed: [], failureMissed: [], pendingChests: [], reaction: "idle"
+    };
     current.questions = Array.from({ length: 5 }, () => questionFor(stageId));
     answering = false;
+    saveRun();
     renderBattle();
   }
 
   function startSchoolExam(examId) {
     const exam = schoolExams[examId];
     if (!exam) return;
+    battleToken += 1;
     current = {
       mode: "school",
       examId,
@@ -498,6 +683,11 @@
       questionCount: exam.questions.length,
       health: 3,
       monsterHealth: exam.questions.length,
+      checkpointIndex: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      mistakes: 0,
       questions: exam.questions.map(([prompt, options, answer]) => ({
         prompt,
         options: shuffle(options),
@@ -506,10 +696,75 @@
         hint: schoolHint(prompt),
         source: `${exam.school} ${exam.year}${exam.publisher ? `・${exam.publisher}` : ""}期末考`
       })),
-      missed: []
+      missed: [],
+      segmentMissed: [],
+      failureMissed: [],
+      pendingChests: [],
+      reaction: "idle"
     };
     answering = false;
+    saveRun();
     renderBattle();
+  }
+
+  function continueRun(mode) {
+    const savedRun = mode === "school" ? schoolState.activeRun : state.activeRun;
+    if (!savedRun || savedRun.mode !== mode) return;
+    battleToken += 1;
+    current = savedRun;
+    current.reaction = "idle";
+    answering = false;
+    if (current.health <= 0) {
+      renderFailure();
+    } else if (current.questionIndex >= current.questionCount) {
+      if (mode === "school") completeSchoolExam();
+      else completeStage();
+    } else {
+      renderBattle();
+    }
+  }
+
+  function createChestOpportunity(mode) {
+    const collection = mode === "school" ? schoolState : state;
+    const chest = { id: collection.nextChestId };
+    collection.nextChestId += 1;
+    collection.availableChests.push(chest);
+    current.pendingChests.push(chest.id);
+  }
+
+  function claimChest(mode, id, afterClaim) {
+    const collection = mode === "school" ? schoolState : state;
+    const chestIndex = collection.availableChests.findIndex((chest) => chest.id === id);
+    if (chestIndex < 0) return;
+    const reward = {
+      coins: 5 + Math.floor(Math.random() * 16),
+      stars: 1 + Math.floor(Math.random() * 3),
+      sticker: stickerChoices[Math.floor(Math.random() * stickerChoices.length)],
+      stickerCount: 1 + Math.floor(Math.random() * 3)
+    };
+    collection.availableChests.splice(chestIndex, 1);
+    collection.inventory.coins += reward.coins;
+    collection.inventory.stars += reward.stars;
+    collection.inventory.stickers[reward.sticker] =
+      (collection.inventory.stickers[reward.sticker] || 0) + reward.stickerCount;
+    collection.lastChestReward = reward;
+    if (current && current.mode === mode) {
+      current.pendingChests = current.pendingChests.filter((chestId) => chestId !== id);
+    }
+    if (collection.activeRun) {
+      collection.activeRun.pendingChests = collection.activeRun.pendingChests.filter((chestId) => chestId !== id);
+    }
+    if (mode === "school") saveSchoolState();
+    else saveState();
+    playSound("win");
+    if (afterClaim) afterClaim();
+    else if (mode === "school") renderSchoolMap();
+    else renderMap();
+  }
+
+  function earnedStars(run) {
+    if (run.mistakes === 0) return 3;
+    return run.mistakes <= Math.floor(run.questionCount / 4) ? 2 : 1;
   }
 
   function renderBattle(feedback) {
@@ -519,19 +774,44 @@
     const stage = schoolMode
       ? { name: exam.school, icon: exam.icon, monster: "🐲" }
       : stages[current.stageId];
-    const question = current.questions[current.questionIndex];
+    const question = current.questions[Math.min(current.questionIndex, current.questionCount - 1)];
+    const remainingQuestions = Math.max(0, current.questionCount - current.questionIndex);
+    const progress = Math.round((current.questionIndex / current.questionCount) * 100);
+    const nextCheckpoint = (Math.floor(current.correctCount / 7) + 1) * 7;
+    const checkpointText = nextCheckpoint <= current.questionCount
+      ? `答對 ${nextCheckpoint - current.correctCount} 題就能補滿愛心！🏫`
+      : "勇者加油，快完成這一關了！🌟";
+    const activeCollection = schoolMode ? schoolState : state;
+    const chestMarkup = activeCollection.availableChests
+      .filter((chest) => current.pendingChests.includes(chest.id))
+      .map((chest) => `<button class="chest-button" type="button" data-open-chest="${chest.id}">🎁 點我開寶箱！</button>`)
+      .join("");
+    const heroEmoji = current.reaction === "hero-hurt" ? "😣" : current.reaction === "hero-happy" ? "🦸‍♀️" : "🦸";
+    const monsterEmoji = current.reaction === "monster-hit" ? "😵" : current.reaction === "monster-cheer" ? "😈" : stage.monster;
+    const statusMessage = current.announcement || (current.streak >= 2 ? `🔥 連續答對 ${current.streak} 題！` : "");
     app.innerHTML = `<section class="battle-card ${feedback === "attack" ? "attack" : feedback === "counterattack" ? "counterattack" : ""}">
-      <div class="battle-top"><button class="back-button" id="back-to-map" type="button">${schoolMode ? "🏫 題目列表" : "🗺️ 地圖"}</button><span class="question-count">第 ${current.questionIndex + 1} / ${current.questionCount} 題</span></div>
+      <div class="battle-top"><button class="back-button" id="back-to-map" type="button">${schoolMode ? "🏫 題目列表" : "🗺️ 地圖"}</button><span class="question-count">第 ${Math.min(current.questionIndex + 1, current.questionCount)} / ${current.questionCount} 題</span></div>
       <h1 class="level-title">${stage.icon} ${stage.name}</h1>
       ${schoolMode ? `<p class="exam-source">📄 題目來源：${question.source}</p>` : ""}
-      <div class="combatants"><div><div class="fighter" aria-label="勇者">🦸</div><div class="health" aria-label="${current.health} 滴血">${"❤️".repeat(current.health)}${"🖤".repeat(3 - current.health)}</div><span class="monster-health">勇者</span></div><div class="fight-word">VS</div><div><div class="monster" aria-label="怪獸">${stage.monster}</div><div class="health" aria-label="怪獸生命值">${"💜".repeat(Math.ceil(current.monsterHealth / 2))}</div><span class="monster-health">怪獸 ${current.monsterHealth} 點</span></div></div>
+      <div class="progress-wrap"><div class="progress-label"><span>冒險進度</span><span>${progress}%・${current.questionIndex} / ${current.questionCount} 題完成</span></div><div class="progress-track" role="progressbar" aria-label="冒險進度" aria-valuemin="0" aria-valuemax="${current.questionCount}" aria-valuenow="${current.questionIndex}"><span class="progress-fill" style="width:${progress}%"></span></div></div>
+      <div class="checkpoint-note">${checkpointText}</div>
+      ${chestMarkup ? `<div class="battle-chests" aria-label="找到的寶箱">${chestMarkup}</div>` : ""}
+      <div class="combatants"><div><div class="fighter" aria-label="勇者">${heroEmoji}</div><div class="health" aria-label="${current.health} 滴血">${"❤️".repeat(current.health)}${"🖤".repeat(3 - current.health)}</div><span class="monster-health">勇者</span></div><div class="fight-word">VS</div><div><div class="monster" aria-label="怪獸">${monsterEmoji}</div><div class="monster-hearts" aria-label="還有 ${remainingQuestions} 題">${remainingQuestions ? "💜".repeat(remainingQuestions) : "♡"}</div><span class="monster-health">怪獸・還有 ${remainingQuestions} 題</span></div></div>
+      <div class="streak-display" aria-live="polite">${current.streak > 0 ? `🔥 連對 ${current.streak} 題！` : "✨ 勇者出發！"} <span>最高連對 ${current.bestStreak} 題</span></div>
       <div class="question">${question.prompt}</div>${question.visual ? `<div class="visual">${question.visual}</div>` : ""}
-      <div class="answers">${question.options.map((option, id) => `<button type="button" class="answer-button" data-answer="${id}">${option}</button>`).join("")}</div>
-      <p class="feedback" id="feedback" role="status">${feedback === "correct" ? encouragement[Math.floor(Math.random() * encouragement.length)] : feedback === "wrong" ? question.hint : ""}</p>
+      <div class="answers">${question.options.map((option, id) => `<button type="button" class="answer-button" data-answer="${id}" ${answering ? "disabled" : ""}>${option}</button>`).join("")}</div>
+      <p class="feedback" id="feedback" role="status">${feedback === "correct" ? (current.announcement || encouragement[Math.floor(Math.random() * encouragement.length)]) : feedback === "wrong" ? question.hint : statusMessage}</p>
     </section>`;
-    document.getElementById("back-to-map").addEventListener("click", schoolMode ? renderSchoolMap : renderMap);
+    document.getElementById("back-to-map").addEventListener("click", () => {
+      saveRun();
+      if (schoolMode) renderSchoolMap();
+      else renderMap();
+    });
     app.querySelectorAll("[data-answer]").forEach((button) => {
       button.addEventListener("click", () => answerQuestion(Number(button.dataset.answer), button));
+    });
+    app.querySelectorAll("[data-open-chest]").forEach((button) => {
+      button.addEventListener("click", () => claimChest(current.mode, Number(button.dataset.openChest), renderBattle));
     });
   }
 
@@ -543,37 +823,65 @@
   function answerQuestion(optionId, button) {
     if (!current || answering) return;
     const activeBattle = current;
-    const activeQuestionIndex = current.questionIndex;
+    const token = ++battleToken;
     const question = current.questions[current.questionIndex];
     const selected = question.options[optionId];
     const buttons = Array.from(app.querySelectorAll("[data-answer]"));
     buttons.forEach((answerButton) => { answerButton.disabled = true; });
     if (selected === question.answer) {
       answering = true;
-      button.classList.add("correct");
+      current.streak += 1;
+      current.bestStreak = Math.max(current.bestStreak, current.streak);
+      current.correctCount += 1;
+      current.questionIndex += 1;
+      current.monsterHealth = Math.max(0, current.questionCount - current.questionIndex);
+      current.reaction = "monster-hit";
+      if (current.mode === "school" && current.correctCount % 7 === 0) {
+        current.checkpointIndex = current.questionIndex;
+        current.health = 3;
+        current.segmentMissed = [];
+        current.announcement = "🏫 檢查點到了！愛心補滿，繼續加油！❤️";
+      } else {
+        current.announcement = current.streak >= 2 ? `🔥 連對 ${current.streak} 題！太厲害了！` : "答對了！怪獸被打中啦！💥";
+      }
+      current.reaction = current.questionIndex >= current.questionCount ? "hero-happy" : "monster-hit";
+      if (Math.random() < 0.2) createChestOpportunity(current.mode);
       playSound("correct");
-      current.monsterHealth = Math.max(0, current.monsterHealth - (current.stageId === 8 ? 2 : 1));
+      saveRun();
       renderBattle("attack");
       window.setTimeout(() => {
-        if (current !== activeBattle || current.questionIndex !== activeQuestionIndex) return;
-        current.questionIndex += 1;
+        if (battleToken !== token || current !== activeBattle) return;
         answering = false;
+        current.reaction = "idle";
+        current.announcement = "";
+        saveRun();
         if (current.questionIndex === current.questionCount) {
           if (current.mode === "school") completeSchoolExam();
           else completeStage();
-        }
-        else renderBattle();
+        } else renderBattle();
       }, 550);
       return;
     }
 
     button.classList.add("wrong");
-    current.health -= 1;
-    current.missed.push({ prompt: question.prompt, answer: question.answer });
+    current.health = Math.max(0, current.health - 1);
+    current.mistakes += 1;
+    current.streak = 0;
+    current.reaction = "hero-hurt";
+    const missedQuestion = { prompt: question.prompt, answer: question.answer };
+    if (!current.segmentMissed.some((item) => item.prompt === missedQuestion.prompt)) {
+      current.segmentMissed.push(missedQuestion);
+    }
+    if (!current.missed.some((item) => item.prompt === missedQuestion.prompt)) {
+      current.missed.push(missedQuestion);
+    }
     playSound("wrong");
+    saveRun();
     if (current.health <= 0) {
+      current.failureMissed = current.segmentMissed.slice();
+      saveRun();
       window.setTimeout(() => {
-        if (current === activeBattle && current.questionIndex === activeQuestionIndex) renderFailure();
+        if (battleToken === token && current === activeBattle) renderFailure();
       }, 450);
       return;
     }
@@ -582,53 +890,117 @@
     const health = card.querySelector(".health");
     health.textContent = `${"❤️".repeat(current.health)}${"🖤".repeat(3 - current.health)}`;
     health.setAttribute("aria-label", `${current.health} 滴血`);
+    card.querySelector(".fighter").textContent = "😣";
+    card.querySelector(".monster").textContent = "😈";
     card.classList.add("counterattack");
     window.setTimeout(() => {
+      if (battleToken !== token || current !== activeBattle) return;
+      current.reaction = "idle";
+      saveRun();
       buttons.forEach((answerButton) => { answerButton.disabled = false; answerButton.classList.remove("wrong"); });
       card.classList.remove("counterattack");
     }, 500);
   }
 
   function completeStage() {
-    const stageId = current.stageId;
+    if (!current || current.mode !== "stage") return;
+    const finishedRun = current;
+    const stageId = finishedRun.stageId;
     if (!state.completed.includes(stageId)) state.completed.push(stageId);
     state.completed.sort((a, b) => a - b);
+    state.ratings[stageId] = Math.max(state.ratings[stageId] || 0, earnedStars(finishedRun));
+    state.activeRun = null;
     saveState();
     playSound("win");
+    battleToken += 1;
     current = null;
     const stage = stages[stageId];
-    app.innerHTML = `<section class="result-card"><h1>🎉 闖關成功！</h1><p>你打敗了怪獸，得到 ${stage.prize} ${stage.name}獎品！</p><p>勇者太棒了！💖</p><button class="primary-button" id="continue" type="button">回到冒險地圖 🗺️</button></section>`;
-    document.getElementById("continue").addEventListener("click", renderMap);
+    const stars = "⭐".repeat(state.ratings[stageId]);
+    const renderResult = () => {
+      app.innerHTML = `<section class="result-card victory-card"><div class="fireworks" aria-hidden="true">🎆 ✨ 🎇 ✨ 🎆</div><div class="victory-hero" aria-label="開心的勇者">🦸‍♀️🎉</div><h1>🎉 闖關成功！</h1><p>你打敗了怪獸 ${stage.monster}，得到 ${stage.prize} ${stage.name}獎品！</p><p class="star-rating" aria-label="目前最佳 ${state.ratings[stageId]} 顆星">${stars}</p><p>勇者太棒了！💖 累積答錯 ${finishedRun.mistakes} 次</p>
+        ${victoryChestButtons("stage")}
+        <button class="secondary-button" id="continue" type="button">回到冒險地圖 🗺️</button></section>`;
+      bindVictoryChestButtons("stage", renderResult);
+      document.getElementById("continue").addEventListener("click", renderMap);
+    };
+    renderResult();
   }
 
   function completeSchoolExam() {
-    const examId = current.examId;
+    if (!current || current.mode !== "school") return;
+    const finishedRun = current;
+    const examId = finishedRun.examId;
     const exam = schoolExams[examId];
     if (!schoolState.completed.includes(examId)) schoolState.completed.push(examId);
     schoolState.completed.sort((a, b) => a - b);
+    schoolState.ratings[examId] = Math.max(schoolState.ratings[examId] || 0, earnedStars(finishedRun));
+    schoolState.activeRun = null;
     saveSchoolState();
     playSound("win");
+    battleToken += 1;
     current = null;
-    app.innerHTML = `<section class="result-card"><h1>🎉 挑戰成功！</h1><p>你完成了 ${exam.school} ${exam.year}期末考！</p><p>勇者太棒了！獲得考古題達成徽章 🏅💖</p><button class="primary-button" id="continue" type="button">回到學校題目列表 🏫</button></section>`;
-    document.getElementById("continue").addEventListener("click", renderSchoolMap);
+    const renderResult = () => {
+      app.innerHTML = `<section class="result-card victory-card"><div class="fireworks" aria-hidden="true">🎆 ✨ 🎇 ✨ 🎆</div><div class="victory-hero" aria-label="開心的勇者">🦸‍♀️🎉</div><h1>🎉 挑戰成功！</h1><p>你完成了 ${exam.school} ${exam.year}期末考！</p><p>勇者太棒了！獲得考古題達成徽章 🏅💖</p><p class="star-rating" aria-label="目前最佳 ${schoolState.ratings[examId]} 顆星">${"⭐".repeat(schoolState.ratings[examId])}</p><p>累積答錯 ${finishedRun.mistakes} 次</p>
+        ${victoryChestButtons("school")}
+        <button class="secondary-button" id="continue" type="button">回到學校題目列表 🏫</button></section>`;
+      bindVictoryChestButtons("school", renderResult);
+      document.getElementById("continue").addEventListener("click", renderSchoolMap);
+    };
+    renderResult();
   }
 
   function renderFailure() {
     if (!current) return;
+    battleToken += 1;
+    answering = false;
+    current.failureMissed = current.failureMissed.length ? current.failureMissed : current.segmentMissed.slice();
+    saveRun();
     const failedBattle = current;
-    const missed = current.missed.map((item) => `<p>❓ ${item.prompt}<br>✅ 正確答案：${item.answer}</p>`).join("");
-    app.innerHTML = `<section class="result-card"><h1>再試一次！💪</h1><p>勇者需要休息一下。這些題目可以再看看喔：</p><div class="missed-list">${missed}</div><button class="primary-button" id="retry-stage" type="button">重打這一關 🔁</button><button class="secondary-button" id="failure-map" type="button">回到地圖 🗺️</button></section>`;
-    document.getElementById("retry-stage").addEventListener("click", () => {
-      if (failedBattle.mode === "school") startSchoolExam(failedBattle.examId);
-      else startStage(failedBattle.stageId);
+    const reviewItems = failedBattle.mode === "school" ? failedBattle.failureMissed : failedBattle.missed;
+    const missed = reviewItems.map((item) => `<p>❓ ${item.prompt}<br>✅ 正確答案：${item.answer}</p>`).join("");
+    const mapText = failedBattle.mode === "school" ? "回到題目列表 🏫" : "回到地圖 🗺️";
+    const retryControls = failedBattle.mode === "school"
+      ? `<button class="primary-button" id="retry-checkpoint" type="button">補滿愛心，從檢查點再試 🔁</button><button class="secondary-button" id="restart-run" type="button">從頭再來 🌱</button>`
+      : `<button class="primary-button" id="retry-stage" type="button">重打這一關 🔁</button>`;
+    app.innerHTML = `<section class="result-card"><h1>${failedBattle.mode === "school" ? "休息一下，再出發！💪" : "再試一次！💪"}</h1><p>愛心用完了。先看看答錯的題目喔：</p>${failedBattle.mode === "school" ? `<p>從第 ${failedBattle.checkpointIndex + 1} 題檢查點繼續喔！</p>` : ""}<div class="missed-list">${missed || "<p>這一段沒有需要複習的題目，補滿愛心再試試！💖</p>"}</div>${retryControls}<button class="secondary-button" id="failure-map" type="button">${mapText}</button></section>`;
+    const checkpointRetry = document.getElementById("retry-checkpoint");
+    if (checkpointRetry) checkpointRetry.addEventListener("click", () => {
+      if (current !== failedBattle) return;
+      current.questionIndex = current.checkpointIndex;
+      current.correctCount = current.checkpointIndex;
+      current.monsterHealth = current.questionCount - current.questionIndex;
+      current.health = 3;
+      current.segmentMissed = [];
+      current.failureMissed = [];
+      current.reaction = "idle";
+      current.announcement = "檢查點重新出發！加油！🏫";
+      answering = false;
+      saveRun();
+      renderBattle();
     });
+    const restart = document.getElementById("restart-run");
+    if (restart) restart.addEventListener("click", () => startSchoolExam(failedBattle.examId));
+    const stageRetry = document.getElementById("retry-stage");
+    if (stageRetry) stageRetry.addEventListener("click", () => startStage(failedBattle.stageId));
     document.getElementById("failure-map").addEventListener("click", failedBattle.mode === "school" ? renderSchoolMap : renderMap);
   }
 
   function resetProgress() {
     if (!window.confirm("確定要清除所有冒險與學校考題的過關紀錄和獎品嗎？")) return;
     state.completed = [];
+    state.ratings = {};
+    state.inventory = emptyInventory();
+    state.availableChests = [];
+    state.nextChestId = 1;
+    state.lastChestReward = null;
+    state.activeRun = null;
     schoolState.completed = [];
+    schoolState.ratings = {};
+    schoolState.inventory = emptyInventory();
+    schoolState.availableChests = [];
+    schoolState.nextChestId = 1;
+    schoolState.lastChestReward = null;
+    schoolState.activeRun = null;
     saveState();
     saveSchoolState();
     renderMap();
