@@ -764,7 +764,7 @@
 
   function earnedStars(run) {
     if (run.mistakes === 0) return 3;
-    return run.mistakes <= Math.floor(run.questionCount / 4) ? 2 : 1;
+    return run.mistakes <= 2 ? 2 : 1;
   }
 
   function renderBattle(feedback) {
