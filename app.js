@@ -136,10 +136,13 @@
           return makeQuestion("哪一邊的東西比較多？", answer === first ? "左邊" : "右邊", ["左邊", "右邊", "一樣多"], visual, "一邊一邊數，看看哪邊比較多！🔢");
         }
         if (type === 1) {
-          const first = 2 + Math.floor(Math.random() * 6);
-          const second = 1 + Math.floor(Math.random() * (first - 1));
+          const longer = 2 + Math.floor(Math.random() * 6);
+          const shorter = 1 + Math.floor(Math.random() * (longer - 1));
+          const longerFirst = Math.random() < 0.5;
+          const first = longerFirst ? longer : shorter;
+          const second = longerFirst ? shorter : longer;
           const visual = `<div class="bars"><span class="compare"><b class="compare-label">A</b><span class="bar" style="width:${first * 18}px"></span></span><span class="compare"><b class="compare-label">B</b><span class="bar" style="width:${second * 18}px"></span></span></div>`;
-          return makeQuestion("哪一條比較長？", first > second ? "A" : "B", ["A", "B", "一樣長"], visual, "把兩條的起點比一比喔！📏");
+          return makeQuestion("哪一條比較長？", longerFirst ? "A" : "B", ["A", "B", "一樣長"], visual, "把兩條的起點比一比喔！📏");
         }
         const order = shuffle(["🐸", "🐰", "🐻", "🦊", "🐼"]).slice(0, 4);
         const target = order[2];
